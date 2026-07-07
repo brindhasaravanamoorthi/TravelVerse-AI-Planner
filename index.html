@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TravelVerse AI Pro — Advanced Trip Planner</title>
+<meta name="description" content="Plan your entire trip in one place: live country data, an animated interactive globe, weather, currency converter, budget planner, packing checklist and saved trips." />
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloaderGlobe"></div>
+  <p>Loading TravelVerse<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+</div>
+
+<div id="scrollProgress"></div>
+<canvas id="stars"></canvas>
+<div class="cursor"></div>
+<div id="toast" class="toastBox">Ready to explore ✈️</div>
+
+<nav class="navbar navbar-expand-lg fixed-top glassNav">
+  <div class="container">
+    <a class="navbar-brand logoText" href="#home">TravelVerse <span>AI Pro</span></a>
+    <button class="navbar-toggler customToggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#planner">Planner</a></li>
+        <li class="nav-item"><a class="nav-link" href="#mapSection">Map</a></li>
+        <li class="nav-item"><a class="nav-link" href="#gallery">Famous Places</a></li>
+        <li class="nav-item"><a class="nav-link" href="#recommend">Explore</a></li>
+        <li class="nav-item"><a class="nav-link" href="#currency">Currency</a></li>
+        <li class="nav-item"><a class="nav-link" href="#checklist">Checklist</a></li>
+        <li class="nav-item"><a class="nav-link" href="#saved">Saved</a></li>
+        <li class="nav-item"><button id="themeToggle" class="themeBtn" type="button" title="Change theme">🌙</button></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section id="home" class="heroSection">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-7 reveal reveal-right">
+        <div class="miniBadge">🌍 AI Trip Planner • Live Globe • Weather • Currency • Budget</div>
+        <h1>Plan a premium trip with live data and smart travel ideas.</h1>
+        <p class="heroPara">Search any country and get its flag, capital, live weather, currency, attractions, food ideas, safety tips, a packing list and a day-wise timeline — then save it to your dashboard.</p>
+        <div class="heroBtns">
+          <a href="#planner" class="mainBtn">Start Planning</a>
+          <a href="#gallery" class="outlineBtn">Explore Famous Places</a>
+        </div>
+        <div class="heroStats">
+          <div><h3 id="tripCount">0</h3><p>Saved Trips</p></div>
+          <div><h3>10+</h3><p>Live APIs</p></div>
+          <div><h3>3D</h3><p>Interactive Globe</p></div>
+        </div>
+      </div>
+      <div class="col-lg-5 reveal reveal-zoom">
+        <div class="planetCard">
+          <canvas id="globeCanvas"></canvas>
+          <span class="floatIcon icon1">✈️</span>
+          <span class="floatIcon icon2">📍</span>
+          <span class="floatIcon icon3">🧳</span>
+          <div class="globeHint">🖱️ Drag to spin the globe</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="planner" class="plannerSection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Destination Search</p>
+      <h2>Build your advanced travel plan</h2>
+    </div>
+
+    <div class="searchPanel reveal" data-delay="150">
+      <input id="countryInput" type="text" placeholder="Enter country name, ex: Switzerland, Japan, Canada" />
+      <button id="voiceSearchBtn" type="button" title="Search by voice">🎙️</button>
+      <button id="searchBtn">Explore Now</button>
+    </div>
+    <p id="voiceHint" class="voiceHint hide">🎙️ Listening... say a country name</p>
+    <div class="sampleBtns reveal" data-delay="250">
+      <button onclick="quickSearch('Switzerland')">Switzerland</button>
+      <button onclick="quickSearch('Japan')">Japan</button>
+      <button onclick="quickSearch('Canada')">Canada</button>
+      <button onclick="quickSearch('France')">France</button>
+      <button onclick="quickSearch('India')">India</button>
+    </div>
+
+    <div id="loader" class="loaderBox hide"></div>
+
+    <div id="resultArea" class="resultArea mt-3 hide">
+
+      <div class="resultSection reveal">
+        <div class="resultSectionHead">
+          <span class="resultEyebrow">Overview</span>
+          <h3>Know the basics</h3>
+        </div>
+        <div class="overviewGrid">
+          <div class="proCard countryCard reveal reveal-zoom">
+            <img id="flagImg" class="flagImg" alt="country flag">
+            <h3 id="countryName"></h3>
+            <p id="countryDetails"></p>
+            <div class="miniGrid">
+              <span id="capitalChip">Capital</span>
+              <span id="regionChip">Region</span>
+              <span id="languageChip">Language</span>
+              <span id="currencyChip">Currency</span>
+            </div>
+            <button id="addToConverterBtn" class="ghostBtn">💱 Use in Currency Converter</button>
+            <button id="saveTripBtn" class="ghostBtn">❤️ Save This Trip</button>
+          </div>
+          <div class="overviewSide">
+            <div class="proCard infoCard"><h4>🕒 Local Time</h4><p id="localTimeText">Search to view local time</p></div>
+            <div class="proCard infoCard"><h4>📚 Country Snapshot</h4><p id="wikiText">Short information will appear here</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resultSection reveal">
+        <div class="resultSectionHead">
+          <span class="resultEyebrow">Weather &amp; Climate</span>
+          <h3>What to expect outside</h3>
+        </div>
+        <div class="sectionGrid threeCol">
+          <div class="proCard infoCard"><h4>🌦 Live Weather</h4><p id="weatherText">Search to view weather</p></div>
+          <div class="proCard infoCard"><h4>🌬️ Live Air Quality</h4><p id="airQualityText">Search to view air quality</p></div>
+          <div class="proCard infoCard"><h4>🌅 Sunrise &amp; Sunset</h4><p id="sunText">Search to view sun times</p></div>
+          <div class="proCard infoCard"><h4>🗓️ Best Time to Visit</h4><p id="bestTimeText">Search to view the best season to travel</p></div>
+        </div>
+        <div class="proCard infoCard fullWidthCard mt-3">
+          <h4>📅 5-Day Weather Outlook</h4>
+          <div id="forecastStrip" class="forecastStrip"><p class="fcHint">Search a country to load the forecast</p></div>
+        </div>
+      </div>
+
+      <div class="resultSection reveal">
+        <div class="resultSectionHead">
+          <span class="resultEyebrow">Money &amp; Safety</span>
+          <h3>Spend and stay safe</h3>
+        </div>
+        <div class="sectionGrid twoCol">
+          <div class="proCard infoCard"><h4>💱 Currency</h4><p id="currencyText">Currency details</p></div>
+          <div class="proCard infoCard"><h4>🚨 Emergency Numbers</h4><p id="emergencyText">Search to view emergency numbers</p></div>
+        </div>
+      </div>
+
+      <div class="resultSection reveal">
+        <div class="resultSectionHead">
+          <span class="resultEyebrow">Plan Your Trip</span>
+          <h3>Pack, book and get there</h3>
+        </div>
+        <div class="sectionGrid threeCol">
+          <div class="proCard infoCard"><h4>🧳 Smart Packing <span class="liveTag">auto-updates with weather</span></h4><ul id="packingList"></ul></div>
+          <div class="proCard infoCard"><h4>🎉 Upcoming Public Holidays</h4><p id="holidayText">Search to view holidays</p></div>
+          <div class="proCard infoCard">
+            <h4>🛫 Find Flights</h4>
+            <p id="flightSearchText">Search a country to find its main airport.</p>
+            <a id="flightSearchBtn" class="ghostBtn" href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="display:inline-block;text-align:center;text-decoration:none">Search Live Flights</a>
+          </div>
+        </div>
+        <div class="proCard infoCard distanceCard fullWidthCard mt-3">
+          <h4>✈️ Distance &amp; Flight Time From You</h4>
+          <p id="distanceText">Share your location to see real distance and estimated flight time to your destination.</p>
+          <button id="useLocationBtn" class="ghostBtn">📍 Use My Location</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="mapSection" class="mapSection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Interactive Map</p>
+      <h2>See your destination location</h2>
+    </div>
+    <div class="mapWrap reveal reveal-zoom">
+      <iframe id="map" title="Destination map" src="https://www.google.com/maps?q=20,0&z=2&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="mapSide">
+        <h4>📍 Map Features</h4>
+        <p>After search, the map moves to that country. Zoom, drag and explore nearby places.</p>
+        <button id="nearbyBtn">Generate Nearby Ideas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" class="gallerySection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p id="famousPlacesLabel">Famous Places</p>
+      <h2 id="famousPlacesTitle">Search a country to discover its must-see spots</h2>
+    </div>
+    <div id="destGrid" class="row g-4">
+      <div class="col-12"><p class="fcHint text-center">Live results appear here the moment you search a destination above.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="recommend" class="recommendSection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Smart Recommendations</p>
+      <h2>Explore, eat, shop and enjoy</h2>
+    </div>
+    <div class="filterTabs reveal">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="place">Places</button>
+      <button data-filter="food">Food</button>
+      <button data-filter="activity">Activities</button>
+      <button data-filter="safety">Safety</button>
+    </div>
+    <div id="recommendGrid" class="row g-4 mt-2"></div>
+  </div>
+</section>
+
+<section id="currency" class="currencySection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Live Currency Converter</p>
+      <h2>Know exactly what you'll spend</h2>
+    </div>
+    <div class="proCard currencyBox reveal reveal-zoom">
+      <div class="currencyRow">
+        <div class="currField">
+          <label>Amount</label>
+          <input type="number" id="curAmount" value="100" min="0">
+        </div>
+        <div class="currField">
+          <label>From</label>
+          <select id="curFrom"></select>
+        </div>
+        <button id="swapCurBtn" title="Swap currencies">⇄</button>
+        <div class="currField">
+          <label>To</label>
+          <select id="curTo"></select>
+        </div>
+        <button id="curConvertBtn">Convert</button>
+      </div>
+      <h2 id="curResult">—</h2>
+      <p id="curRateText" class="curRateText"></p>
+    </div>
+  </div>
+</section>
+
+<section id="checklist" class="checklistSection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Travel Essentials</p>
+      <h2>Pre-departure checklist</h2>
+    </div>
+    <div class="proCard checklistBox reveal">
+      <div class="checklistHead">
+        <span id="checklistProgressText">0 / 0 completed</span>
+        <div class="progressTrack"><div id="checklistProgressBar" class="progressFill"></div></div>
+      </div>
+      <div id="checklistItems" class="checklistGrid"></div>
+      <button id="resetChecklistBtn" class="ghostBtn">Reset checklist</button>
+    </div>
+  </div>
+</section>
+
+<section id="saved" class="savedSection">
+  <div class="container">
+    <div class="titleBox reveal">
+      <p>Your Trips</p>
+      <h2>Saved Trips Dashboard</h2>
+    </div>
+    <div id="savedTrips" class="row g-4"></div>
+  </div>
+</section>
+
+<footer class="siteFooter">
+  <div class="container footerGrid">
+    <div>
+      <p class="logoText footerLogo">TravelVerse <span>AI Pro</span></p>
+      <p class="footerText">A single dashboard for researching, budgeting and saving your next trip.</p>
+    </div>
+    <div>
+      <h5>Explore</h5>
+      <a href="#planner">Planner</a>
+      <a href="#gallery">Famous Places</a>
+      <a href="#currency">Currency</a>
+      <a href="#saved">Saved Trips</a>
+    </div>
+    <div>
+      <h5>Resources</h5>
+      <a href="#checklist">Checklist</a>
+      <a href="#mapSection">Map</a>
+    </div>
+    <div>
+      <h5>Stay social</h5>
+      <div class="socialRow">
+        <span>🌐</span><span>📸</span><span>🐦</span><span>💬</span>
+      </div>
+    </div>
+  </div>
+  <p class="footerBottom">© <span id="yearNow"></span> TravelVerse AI Pro. Built for explorers.</p>
+</footer>
+
+<button id="backToTop" title="Back to top">↑</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
